@@ -1,0 +1,76 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:PasswordVault.App.ViewModels"
+        x:Class="PasswordVault.App.Views.MainWindow"
+        Title="Password Keeper"
+        Width="900" Height="700">
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+    <DockPanel>
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="_Lock" Command="{Binding LockCommand}"/>
+                <Separator/>
+                <MenuItem Header="E_xit" Command="{Binding ExitCommand}"/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_About" Command="{Binding AboutCommand}"/>
+            </MenuItem>
+        </Menu>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="5">
+                <TextBox Width="200" Watermark="Search..." Text="{Binding SearchText}"/>
+                <Button Content="Search" Command="{Binding SearchCommand}" Margin="5,0"/>
+                <Button Content="Generate Password" Command="{Binding GeneratePasswordCommand}" Margin="5,0"/>
+            </StackPanel>
+            
+            <DataGrid Grid.Row="1" ItemsSource="{Binding FilteredEntries}" AutoGenerateColumns="False" 
+                      SelectionMode="Single" SelectedItem="{Binding SelectedEntry}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="*"/>
+                    <DataGridTextColumn Header="Username" Binding="{Binding Username}" Width="*"/>
+                    <DataGridTextColumn Header="URL" Binding="{Binding Url}" Width="*"/>
+                    <DataGridTemplateColumn Header="Password" Width="140">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Copy" Command="{Binding $parent[DataGrid].DataContext.CopyPasswordCommand}" CommandParameter="{Binding}" Margin="2"/>
+                                    <Button Content="Show" Command="{Binding $parent[DataGrid].DataContext.ShowPasswordCommand}" CommandParameter="{Binding}" Margin="2"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+            
+            <Border Grid.Row="2" Background="LightGray" Margin="5" Padding="5">
+                <StackPanel>
+                    <TextBlock Text="Add / Edit Entry" FontWeight="Bold"/>
+                    <Grid ColumnDefinitions="Auto,*,Auto,*">
+                        <TextBlock Grid.Column="0" Text="Title:" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="1" Margin="5" Text="{Binding EditTitle}"/>
+                        <TextBlock Grid.Column="2" Text="Username:" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="3" Margin="5" Text="{Binding EditUsername}"/>
+                        <TextBlock Grid.Column="0" Text="Password:" VerticalAlignment="Center" Grid.Row="1"/>
+                        <TextBox Grid.Column="1" Margin="5" Grid.Row="1" Text="{Binding EditPassword}"/>
+                        <TextBlock Grid.Column="2" Text="URL:" VerticalAlignment="Center" Grid.Row="1"/>
+                        <TextBox Grid.Column="3" Margin="5" Grid.Row="1" Text="{Binding EditUrl}"/>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Add" Command="{Binding AddEntryCommand}" Margin="5"/>
+                        <Button Content="Update" Command="{Binding UpdateEntryCommand}" Margin="5"/>
+                        <Button Content="Delete" Command="{Binding DeleteEntryCommand}" Margin="5"/>
+                        <Button Content="Clear" Command="{Binding ClearFormCommand}" Margin="5"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>
